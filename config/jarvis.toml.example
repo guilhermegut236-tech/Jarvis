@@ -1,0 +1,106 @@
+# ============================================================
+#  Configuração do Jarvis (tudo aqui é opcional — os padrões
+#  já funcionam. Edite com o Bloco de Notas e reinicie o Jarvis.)
+# ============================================================
+
+[assistant]
+name = "Jarvis"
+# Como o Jarvis se dirige a você (ex.: "senhor" ou um nome).
+# O tratamento padrão na persona é "senhor", com o nome às vezes.
+user_name = "senhor"
+language = "pt-BR"
+
+[brain]
+# "live"     = conversa contínua nativa com o Gemini Live (vozes do próprio Gemini)
+# "pipeline" = ouvir -> transcrever -> pensar (texto + ferramentas) -> falar com a
+#              voz clonada local (XTTS-v2 em CPU)
+# "text"     = apenas texto (use `jarvis chat` no terminal)
+mode = "pipeline"
+# Modelo Live (usado só quando mode = "live").
+live_model = "gemini-live-1"
+# Nível de raciocínio do Live: "minimal" (menor latência) | "low" | "medium" | "high"
+thinking_level = "minimal"
+# Busca Google nativa junto com as ferramentas do PC.
+google_search = true
+# Modelo de texto (usado em `jarvis ask`/`jarvis chat`, no modo pipeline e como reserva).
+# O "flash-latest" costuma ficar sobrecarregado (503); o lite responde rápido e bem.
+text_model = "gemini-flash-lite-latest"
+# Reservas automáticas quando o principal está sobrecarregado (503) ou indisponível (404).
+text_fallbacks = ["gemini-3.1-flash-lite", "gemini-flash-latest"]
+# Provedor do modo texto: "gemini" (nuvem) ou "ollama" (local, offline).
+text_provider = "gemini"
+# Modelo local do Ollama para o modo texto (precisa de `ollama serve`).
+ollama_model = "qwen2.5:1.5b"
+ollama_url = "http://127.0.0.1:11434"
+
+[voice]
+# ---- modo "live" (Gemini Live) ------------------------------------------
+# Voz do Gemini Live. Ex.: "Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr"
+voice = "Kore"
+# ---- modo "pipeline" (voz clonada local, XTTS-v2 em CPU) -----------------
+# Transcrição do que você fala:
+stt_model = "gemini-transcribe-1"
+stt_fallbacks = ["gemini-3.5-transcribe", "gemini-flash-lite-latest"]
+# Clone a partir de 10-30 s de fala limpa (um só falante) com:
+#   .venv\Scripts\python scripts\setup_local_voice.py --audio "caminho\amostra.mp3"
+# O modelo roda em um ambiente Python separado (torch + coqui-tts), sem mexer
+# nas dependências do Jarvis. Sem GPU a geração é mais lenta que a nuvem.
+local_voice_python = 'D:\JarvisVoice\venv\Scripts\python.exe'
+local_voice_script = 'scripts/local_voice_worker.py'
+local_voice_reference = 'data/voice/reference_8s.wav'
+local_voice_language = 'pt'
+# Threads de CPU (o i5-7200U tem 2 núcleos / 4 threads)
+local_voice_threads = 4
+# Velocidade da fala (0.8 a 1.2) e tempos limite em segundos
+local_voice_speed = 1.0
+local_voice_timeout = 300.0
+local_voice_startup_timeout = 420.0
+
+# ---- áudio (comum aos dois modos) ----------------------------------------
+# Nome (ou parte do nome) do microfone/saída preferido. Vazio = padrão do Windows.
+# Troque na hora pelo menu da bandeja (Microfone / Saída de áudio) ou:
+#   .venv\Scripts\jarvis.exe audio            (lista os dispositivos)
+#   .venv\Scripts\jarvis.exe audio --output "Fones de ouvido"
+input_device = ""
+output_device = ""
+# "headset": envia o microfone o tempo todo (barge-in: interrompa falando; use fone).
+# "half_duplex": pausa o microfone enquanto o Jarvis fala (melhor para alto-falante, sem interrupção por voz).
+barge_in_mode = "headset"
+# Sensibilidade da detecção de fala do Gemini Live: "low" | "high" (baixo = mais tolerante a ruído)
+vad_start_sensitivity = "high"
+vad_end_sensitivity = "high"
+# Silêncio (ms) para considerar que você terminou de falar.
+vad_silence_ms = 650
+# Detecção de fala local do modo pipeline:
+vad_aggressiveness = 2
+vad_min_speech_ms = 180
+vad_preroll_ms = 300
+# Energia mínima (volume) para contar como fala. O detector também sobe o piso
+# sozinho conforme o ruído do ambiente; se o Jarvis não estiver ouvindo você,
+# abaixe (ex.: 120). Se disparar com barulho de fundo, aumente (ex.: 250).
+vad_energy_threshold = 180.0
+
+[ui]
+# Atalhos globais (sintaxe do pynput).
+hotkey_toggle_mute = "<ctrl>+<space>"
+hotkey_interrupt = "<ctrl>+<alt>+j"
+hotkey_toggle_hud = "<ctrl>+<alt>+h"
+hotkey_text_input = "<ctrl>+<alt>+t"
+# Iniciar com a escuta ativa (false = começa pausado, aperte o atalho para ativar).
+listen_on_start = true
+
+[wake_word]
+# Modo "Alexa": o Jarvis escuta continuamente por um tempo após a última
+# interação e depois adormece — só desperta quando ouve a palavra abaixo.
+enabled = true
+word = "jarvis"
+# Segundos de escuta contínua após a última interação antes de adormecer.
+window_seconds = 45
+
+[memory]
+# Caminho do cofre Obsidian. Vazio = Documentos\JarvisVault
+vault_path = ""
+
+[automation]
+# Briefing matinal falado (horário "HH:MM", vazio = desligado).
+morning_brief_at = "08:00"
